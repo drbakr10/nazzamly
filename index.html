@@ -3024,8 +3024,25 @@
       });
     }
 
+    function isReturningUser() {
+      return !!(
+        (appState.schedule && appState.schedule.length > 0) ||
+        (appState.subjects && appState.subjects.length > 0) ||
+        localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem('nazzamly_planner_v2') ||
+        localStorage.getItem('smart_study_planner_blank_v1') ||
+        localStorage.getItem(PREFS_KEY)
+      );
+    }
+
     function startOnboardingTour(force = false) {
-      if (!force && localStorage.getItem(TOUR_SEEN_KEY) === '1') return;
+      if (!force) {
+        if (localStorage.getItem(TOUR_SEEN_KEY) === '1') return;
+        if (isReturningUser()) {
+          localStorage.setItem(TOUR_SEEN_KEY, '1');
+          return;
+        }
+      }
       currentTourSteps = getAvailableTourSteps();
       if (!currentTourSteps.length) return;
       currentTourIdx = 0;
