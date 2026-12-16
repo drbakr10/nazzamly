@@ -1316,6 +1316,104 @@
       margin-top: 24px;
     }
 
+
+    /* ================= INTERACTIVE ONBOARDING TUTORIAL ================= */
+    .tour-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      pointer-events: none;
+      display: none;
+    }
+    .tour-overlay.active {
+      display: block;
+      pointer-events: auto;
+    }
+    .tour-spotlight {
+      position: fixed;
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(19, 12, 31, 0.74), 0 0 0 3px #facc15, 0 0 22px rgba(250, 204, 21, 0.65);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 10001;
+    }
+    .tour-popover {
+      position: fixed;
+      width: min(330px, calc(100vw - 28px));
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid #facc15;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      z-index: 10002;
+      transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1), left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-step-badge {
+      display: inline-block;
+      background: var(--accent-yellow-soft);
+      color: var(--primary);
+      border: 1px solid var(--accent-yellow);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    body.dark-mode .tour-step-badge {
+      color: #fef08a;
+    }
+    .tour-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary-light);
+      margin-bottom: 6px;
+    }
+    .tour-desc {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .tour-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .tour-nav-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .tour-btn {
+      padding: 6px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      transition: all 0.2s;
+    }
+    .tour-btn.primary {
+      background: var(--primary);
+      color: #fffdf9;
+      border-color: var(--accent-yellow);
+    }
+    .tour-btn.skip {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+      padding: 6px 8px;
+    }
+    .tour-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
     @media (max-width: 520px) {
       .subject-builder-row {
         grid-template-columns: 1fr 1fr auto;
@@ -1352,6 +1450,7 @@
         </div>
 
         <div class="toolbar-group">
+          <button class="tool-btn" id="replayTourBtn" onclick="startOnboardingTour(true)" title="شرح الموقع / Tutorial">❓ <span data-i18n="tourBtn">شرح الأزرار</span></button>
           <button class="theme-switch" id="darkModeSwitch" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode" title="تبديل الوضع الليلي / النهاري">
             <span class="switch-stars">✦ ✧</span>
             <span class="switch-clouds">☁</span>
@@ -1367,7 +1466,7 @@
           <p class="header-sub" id="planSubtitleDisplay" data-i18n="defaultSubtitle">أنشئ جدولك الخاص ووزّع محاضراتك ومراجعتك تلقائياً</p>
         </div>
         <div class="header-actions">
-          <button class="btn-header primary-action" onclick="openBuilderModal()">⚙️ <span data-i18n="setupPlan">إعداد / خطة جديدة</span></button>
+          <button class="btn-header primary-action" id="setupPlanBtn" onclick="openBuilderModal()">⚙️ <span data-i18n="setupPlan">إعداد / خطة جديدة</span></button>
           <button class="btn-header" id="resetBtn" onclick="resetProgress()" style="display:none;" data-i18n="reset">تصفير</button>
           <button class="btn-header danger-action" id="deletePlanBtn" onclick="deleteCurrentSchedule()" style="display:none;">🗑️ <span data-i18n="deletePlan">حذف الجدول</span></button>
         </div>
@@ -1377,7 +1476,7 @@
     <div class="container">
       <div id="activePlanView" style="display:none;">
         <!-- Widgets: Countdown + Pomodoro -->
-        <div class="widgets-grid">
+        <div class="widgets-grid" id="widgetsGridSection">
           <div class="widget-card">
             <div class="countdown-info">
               <span class="countdown-label" data-i18n="countdownLabel">⏳ العد التنازلي للديدلاين / الامتحان</span>
@@ -1411,7 +1510,7 @@
         </div>
 
         <!-- Utility Bar: Export Image & JSON Backup -->
-        <div class="utility-bar">
+        <div class="utility-bar" id="utilityBarSection">
           <button class="util-btn" onclick="exportSchedulePNG()">🖼️ <span data-i18n="exportPng">حفظ الجدول كصورة (PNG)</span></button>
           <button class="util-btn" onclick="exportBackupJSON()">💾 <span data-i18n="exportJson">نسخة احتياطية</span></button>
           <button class="util-btn" onclick="document.getElementById('importFileInput').click()">📂 <span data-i18n="importJson">استعادة نسخة</span></button>
@@ -1434,7 +1533,7 @@
 
         <div class="subjects-grid" id="subjectsGrid"></div>
 
-        <div class="filter-bar">
+        <div class="filter-bar" id="filterBarSection">
           <button class="filter-btn active" onclick="setFilter('all', this)" data-i18n="filterAll">الكل</button>
           <button class="filter-btn" onclick="setFilter('pending', this)" data-i18n="filterPending">المتبقي فقط</button>
           <button class="filter-btn" onclick="setFilter('new', this)" data-i18n="filterNew">محاضرات جديدة</button>
@@ -1630,6 +1729,60 @@
         splashSub: 'مُخطط المذاكرة الذكي',
         days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
         defaultSubtitle: 'أنشئ جدولك الخاص ووزّع محاضراتك ومراجعتك تلقائياً',
+        tourBtn: 'شرح الأزرار',
+        tourSkip: 'تخطي',
+        tourPrev: 'السابق',
+        tourNext: 'التالي',
+        tourDone: 'ابدأ الآن ✓',
+        tourSteps: [
+          {
+            target: '#setupPlanBtn',
+            title: '1. إنشاء وتخصيص جدولك 📅',
+            desc: 'اضغط هنا لإدخال موادك، عدد المحاضرات الجديدة والمراجعة، وتحديد تاريخ البداية والديدلاين وأيام الإجازة ليتم توزيع الجدول تلقائياً.'
+          },
+          {
+            target: '#langSelect',
+            title: '2. تغيير لغة التطبيق 🌐',
+            desc: 'تقدر تحوّل واجهة الموقع بالكامل بين العربية، الإنجليزية، والفرنسية في أي وقت بضغطة واحدة.'
+          },
+          {
+            target: '#darkModeSwitch',
+            title: '3. الوضع الليلي والنهاري 🌙☀️',
+            desc: 'بدّل بين الوضع النهاري المريح والوضع الليلي للمذاكرة بالليل من خلال هذا الزر.'
+          },
+          {
+            target: '#replayTourBtn',
+            title: '4. إعادة شرح الموقع ❓',
+            desc: 'لو احتجت تراجع وظيفة أي زرار في أي وقت، اضغط على الزر ده وهنعيدلك الجولة التعريفية فوراً.'
+          }
+        ],
+        tourActiveSteps: [
+          {
+            target: '#setupPlanBtn',
+            title: '1. تعديل أو إنشاء خطة جديدة ⚙️',
+            desc: 'من هنا تقدر تعدّل موادك أو تضيف جدول جديد بالكامل في أي وقت.'
+          },
+          {
+            target: '#widgetsGridSection',
+            title: '2. العد التنازلي ومؤقت البومودورو ⏳🍅',
+            desc: 'تابع الأيام المتبقية على الامتحان، واستخدم مؤقت التركيز والراحة (25د / 5د) مع إمكانية تعديل المدة حسب راحتك.'
+          },
+          {
+            target: '#utilityBarSection',
+            title: '3. حفظ الجدول كصورة أو نسخة احتياطية 🖼️💾',
+            desc: 'احفظ جدولك كصورة PNG للمشاركة، أو نزّل نسخة احتياطية JSON عشان تسترجع بياناتك على أي جهاز تاني.'
+          },
+          {
+            target: '#filterBarSection',
+            title: '4. تصفية المهام ومتابعة الإنجاز ✅',
+            desc: 'فلتر المهام (الكل / المتبقي / جديدة / مراجعة)، واضغط على أي مهمة لتعليمها كمكتملة والاحتفال بإنجاز اليوم!'
+          },
+          {
+            target: '#deletePlanBtn',
+            title: '5. حذف الجدول الحالي 🗑️',
+            desc: 'تقدر تصفّر علامات الصح وتبدأ من 0%، أو تحذف الجدول الحالي بالكامل لبدء خطة جديدة.'
+          }
+        ],
         setupPlan: 'إعداد / خطة جديدة',
         reset: 'تصفير',
         deletePlan: 'حذف الجدول',
@@ -1712,6 +1865,60 @@
         splashSub: 'Smart Study Planner',
         days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
         defaultSubtitle: 'Build your custom study schedule & auto-distribute lectures & revision',
+        tourBtn: 'Guide',
+        tourSkip: 'Skip',
+        tourPrev: 'Back',
+        tourNext: 'Next',
+        tourDone: 'Got it ✓',
+        tourSteps: [
+          {
+            target: '#setupPlanBtn',
+            title: '1. Create & Customize Your Plan 📅',
+            desc: 'Click here to enter your subjects, new & revision lecture counts, start/deadline dates, and days off to auto-generate your schedule.'
+          },
+          {
+            target: '#langSelect',
+            title: '2. Switch Language 🌐',
+            desc: 'Switch the entire interface anytime between Arabic, English, and French with one click.'
+          },
+          {
+            target: '#darkModeSwitch',
+            title: '3. Day & Night Mode 🌙☀️',
+            desc: 'Toggle between the warm light theme and eye-friendly dark mode for late-night study sessions.'
+          },
+          {
+            target: '#replayTourBtn',
+            title: '4. Replay Guide Anytime ❓',
+            desc: 'Need a quick refresher on how any button works? Tap here anytime to replay this tour.'
+          }
+        ],
+        tourActiveSteps: [
+          {
+            target: '#setupPlanBtn',
+            title: '1. Edit or Create New Plan ⚙️',
+            desc: 'Modify your subjects or generate a brand-new study schedule anytime.'
+          },
+          {
+            target: '#widgetsGridSection',
+            title: '2. Exam Countdown & Pomodoro ⏳🍅',
+            desc: 'Track days remaining until your exam and use the customizable Pomodoro focus/break timer.'
+          },
+          {
+            target: '#utilityBarSection',
+            title: '3. Export PNG & Backup 🖼️💾',
+            desc: 'Download your schedule as a PNG image or save a JSON backup file to restore on any device.'
+          },
+          {
+            target: '#filterBarSection',
+            title: '4. Filter & Check Off Tasks ✅',
+            desc: 'Filter tasks by status or type, and tap any task to mark it done and celebrate completing your day!'
+          },
+          {
+            target: '#deletePlanBtn',
+            title: '5. Delete Current Plan 🗑️',
+            desc: 'Reset all checkmarks back to 0% or delete the current schedule to start fresh.'
+          }
+        ],
         setupPlan: 'Setup / New Plan',
         reset: 'Reset',
         deletePlan: 'Delete Plan',
@@ -1794,6 +2001,60 @@
         splashSub: 'Planificateur d’Études Intelligent',
         days: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
         defaultSubtitle: 'Créez votre planning d’étude et répartissez cours et révisions automatiquement',
+        tourBtn: 'Guide',
+        tourSkip: 'Passer',
+        tourPrev: 'Précédent',
+        tourNext: 'Suivant',
+        tourDone: 'Compris ✓',
+        tourSteps: [
+          {
+            target: '#setupPlanBtn',
+            title: '1. Créer votre planning 📅',
+            desc: 'Cliquez ici pour ajouter vos matières, cours, révisions, dates et jours de repos afin de générer votre planning.'
+          },
+          {
+            target: '#langSelect',
+            title: '2. Changer de langue 🌐',
+            desc: 'Basculez entre l’arabe, l’anglais et le français en un seul clic.'
+          },
+          {
+            target: '#darkModeSwitch',
+            title: '3. Mode Jour / Nuit 🌙☀️',
+            desc: 'Alternez entre le thème clair et le mode sombre pour étudier confortablement le soir.'
+          },
+          {
+            target: '#replayTourBtn',
+            title: '4. Revoir le guide ❓',
+            desc: 'Cliquez ici à tout moment pour revoir l’explication des boutons.'
+          }
+        ],
+        tourActiveSteps: [
+          {
+            target: '#setupPlanBtn',
+            title: '1. Modifier ou créer un planning ⚙️',
+            desc: 'Modifiez vos matières ou créez un nouveau planning à tout moment.'
+          },
+          {
+            target: '#widgetsGridSection',
+            title: '2. Compte à rebours & Pomodoro ⏳🍅',
+            desc: 'Suivez les jours restants avant l’examen et utilisez le minuteur Pomodoro personnalisable.'
+          },
+          {
+            target: '#utilityBarSection',
+            title: '3. Exporter PNG & Sauvegarde 🖼️💾',
+            desc: 'Téléchargez votre planning en image PNG ou en fichier de sauvegarde JSON.'
+          },
+          {
+            target: '#filterBarSection',
+            title: '4. Filtrer et valider les tâches ✅',
+            desc: 'Filtrez vos tâches et cochez-les au fur et à mesure pour célébrer chaque journée terminée !'
+          },
+          {
+            target: '#deletePlanBtn',
+            title: '5. Supprimer le planning 🗑️',
+            desc: 'Remettez votre progression à 0% ou supprimez le planning actuel.'
+          }
+        ],
         setupPlan: 'Nouveau Planning',
         reset: 'Réinitialiser',
         deletePlan: 'Supprimer',
@@ -2748,8 +3009,137 @@
       }).join('');
     }
 
+
+    // ================= 8. FIRST-TIME INTERACTIVE ONBOARDING TUTORIAL =================
+    const TOUR_SEEN_KEY = 'nazzamly_tour_seen_v1';
+    let currentTourSteps = [];
+    let currentTourIdx = 0;
+
+    function getAvailableTourSteps() {
+      const hasPlan = appState.schedule && appState.schedule.length > 0;
+      const rawSteps = hasPlan ? t('tourActiveSteps') : t('tourSteps');
+      return rawSteps.filter(step => {
+        const el = document.querySelector(step.target);
+        return el && el.offsetParent !== null;
+      });
+    }
+
+    function startOnboardingTour(force = false) {
+      if (!force && localStorage.getItem(TOUR_SEEN_KEY) === '1') return;
+      currentTourSteps = getAvailableTourSteps();
+      if (!currentTourSteps.length) return;
+      currentTourIdx = 0;
+      document.getElementById('tourOverlay').classList.add('active');
+      renderTourStep();
+    }
+
+    function renderTourStep() {
+      const step = currentTourSteps[currentTourIdx];
+      if (!step) return endOnboardingTour();
+      const targetEl = document.querySelector(step.target);
+      if (!targetEl) return endOnboardingTour();
+
+      targetEl.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
+
+      requestAnimationFrame(() => {
+        const rect = targetEl.getBoundingClientRect();
+        const pad = 6;
+        const spotlight = document.getElementById('tourSpotlight');
+        spotlight.style.top = (rect.top - pad) + 'px';
+        spotlight.style.left = (rect.left - pad) + 'px';
+        spotlight.style.width = (rect.width + pad * 2) + 'px';
+        spotlight.style.height = (rect.height + pad * 2) + 'px';
+
+        document.getElementById('tourStepBadge').textContent = `${currentTourIdx + 1} / ${currentTourSteps.length}`;
+        document.getElementById('tourTitle').textContent = step.title;
+        document.getElementById('tourDesc').textContent = step.desc;
+        document.getElementById('tourSkipBtn').textContent = t('tourSkip');
+        document.getElementById('tourPrevBtn').textContent = t('tourPrev');
+        document.getElementById('tourPrevBtn').disabled = (currentTourIdx === 0);
+        document.getElementById('tourNextBtn').textContent = (currentTourIdx === currentTourSteps.length - 1) ? t('tourDone') : t('tourNext');
+
+        const popover = document.getElementById('tourPopover');
+        const popRect = popover.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        let top = rect.bottom + 14;
+        if (top + popRect.height > vh - 14) {
+          top = Math.max(14, rect.top - popRect.height - 14);
+        }
+
+        let left = rect.left + (rect.width / 2) - (popRect.width / 2);
+        left = Math.max(14, Math.min(vw - popRect.width - 14, left));
+
+        popover.style.top = top + 'px';
+        popover.style.left = left + 'px';
+      });
+    }
+
+    function nextTourStep() {
+      if (currentTourIdx < currentTourSteps.length - 1) {
+        currentTourIdx++;
+        renderTourStep();
+      } else {
+        endOnboardingTour();
+      }
+    }
+
+    function prevTourStep() {
+      if (currentTourIdx > 0) {
+        currentTourIdx--;
+        renderTourStep();
+      }
+    }
+
+    function endOnboardingTour() {
+      document.getElementById('tourOverlay').classList.remove('active');
+      localStorage.setItem(TOUR_SEEN_KEY, '1');
+    }
+
+    function repositionTourInstant() {
+      if (!document.getElementById('tourOverlay').classList.contains('active')) return;
+      const step = currentTourSteps[currentTourIdx];
+      if (!step) return;
+      const targetEl = document.querySelector(step.target);
+      if (!targetEl) return;
+      const rect = targetEl.getBoundingClientRect();
+      const pad = 6;
+      const spotlight = document.getElementById('tourSpotlight');
+      spotlight.style.top = (rect.top - pad) + 'px';
+      spotlight.style.left = (rect.left - pad) + 'px';
+      spotlight.style.width = (rect.width + pad * 2) + 'px';
+      spotlight.style.height = (rect.height + pad * 2) + 'px';
+    }
+
+    window.addEventListener('resize', renderTourStep);
+    window.addEventListener('scroll', repositionTourInstant, { passive: true });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        startOnboardingTour(false);
+      }, 1450);
+    });
+
     applyPreferences();
     render();
   </script>
+
+  <!-- Interactive Onboarding Tutorial Overlay -->
+  <div class="tour-overlay" id="tourOverlay">
+    <div class="tour-spotlight" id="tourSpotlight"></div>
+    <div class="tour-popover" id="tourPopover">
+      <div class="tour-step-badge" id="tourStepBadge">1 / 5</div>
+      <div class="tour-title" id="tourTitle"></div>
+      <div class="tour-desc" id="tourDesc"></div>
+      <div class="tour-footer">
+        <button class="tour-btn skip" id="tourSkipBtn" onclick="endOnboardingTour()">تخطي</button>
+        <div class="tour-nav-btns">
+          <button class="tour-btn" id="tourPrevBtn" onclick="prevTourStep()">السابق</button>
+          <button class="tour-btn primary" id="tourNextBtn" onclick="nextTourStep()">التالي</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
