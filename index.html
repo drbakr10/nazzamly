@@ -1088,7 +1088,7 @@
       background: var(--card);
       color: var(--text);
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       max-height: 90vh;
       border-radius: 22px;
       display: flex;
@@ -1192,11 +1192,12 @@
       color: var(--danger);
     }
 
+    /* Subject Builder Row with Explicit Labels per Field */
     .subject-builder-row {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
+      grid-template-columns: 1.7fr 1fr 1fr auto;
       gap: 8px;
-      align-items: center;
+      align-items: end;
       background: var(--card-alt);
       padding: 10px;
       border-radius: 12px;
@@ -1204,25 +1205,65 @@
       margin-bottom: 8px;
     }
 
-    .subject-builder-headers {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 8px;
-      padding: 0 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
+    .sub-field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sub-field-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 2px;
+    }
+
+    .sub-field-label.name-lbl {
       color: var(--text-muted);
+    }
+
+    .sub-field-label.new-lbl {
+      color: var(--primary-light);
+    }
+
+    .sub-field-label.rev-lbl {
+      color: #b45309;
+    }
+
+    body.dark-mode .sub-field-label.rev-lbl {
+      color: #facc15;
+    }
+
+    .sub-field-box input[type="number"] {
+      text-align: center;
+      font-weight: 700;
+      padding: 7px 6px;
+    }
+
+    .sub-field-box.new-box input {
+      border-color: rgba(124, 58, 237, 0.45);
+    }
+
+    .sub-field-box.rev-box input {
+      border-color: rgba(234, 179, 8, 0.55);
     }
 
     .remove-sub-btn {
       background: rgba(220, 38, 38, 0.15);
       color: var(--danger);
       border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      width: 34px;
+      height: 38px;
+      border-radius: 9px;
       font-weight: 700;
+      font-size: 1.1rem;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .add-sub-btn {
@@ -1275,15 +1316,12 @@
       margin-top: 24px;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .subject-builder-row {
         grid-template-columns: 1fr 1fr auto;
       }
-      .subject-builder-row input[type="text"] {
+      .subject-builder-row .name-box {
         grid-column: 1 / -1;
-      }
-      .subject-builder-headers {
-        display: none;
       }
     }
   </style>
@@ -1453,12 +1491,6 @@
 
         <div class="form-group">
           <label data-i18n="subjectsLabel">المواد وعدد المحاضرات المطلوبة</label>
-          <div class="subject-builder-headers">
-            <span data-i18n="colSubject">اسم المادة</span>
-            <span data-i18n="colNew">محاضرات جديدة</span>
-            <span data-i18n="colRev">مراجعة قديمة</span>
-            <span></span>
-          </div>
           <div id="subjectsBuilderList"></div>
           <button type="button" class="add-sub-btn" onclick="addSubjectRow()">+ <span data-i18n="addSubjectBtn">إضافة مادة جديدة</span></button>
         </div>
@@ -1539,7 +1571,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         const swCode = `
-          const CACHE_NAME = 'nazzamly-offline-v3';
+          const CACHE_NAME = 'nazzamly-offline-v4';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(
@@ -1547,21 +1579,20 @@
             );
           });
           self.addEventListener('activate', (e) => {
-            e.waitUntil(self.clients.claim());
+            e.waitUntil(
+              caches.keys().then((keys) => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())
+            );
           });
           self.addEventListener('fetch', (e) => {
             if (e.request.method !== 'GET') return;
             e.respondWith(
-              caches.match(e.request).then((cached) => {
-                const fetchPromise = fetch(e.request).then((networkRes) => {
-                  if (networkRes && networkRes.status === 200) {
-                    const copy = networkRes.clone();
-                    caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-                  }
-                  return networkRes;
-                }).catch(() => cached);
-                return cached || fetchPromise;
-              })
+              fetch(e.request).then((networkRes) => {
+                if (networkRes && networkRes.status === 200) {
+                  const copy = networkRes.clone();
+                  caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+                }
+                return networkRes;
+              }).catch(() => caches.match(e.request))
             );
           });
         `;
@@ -1643,8 +1674,8 @@
         daysOffLabel: 'أيام الإجازة المستثناة من الجدول (اضغط للتحديد)',
         subjectsLabel: 'المواد وعدد المحاضرات المطلوبة',
         colSubject: 'اسم المادة',
-        colNew: 'محاضرات جديدة',
-        colRev: 'مراجعة قديمة',
+        colNew: '📘 محاضرات جديدة',
+        colRev: '🔄 مراجعة قديمة',
         addSubjectBtn: 'إضافة مادة جديدة',
         cancel: 'إلغاء',
         generateSave: 'توليد الجدول وحفظه',
@@ -1725,8 +1756,8 @@
         daysOffLabel: 'Excluded Days Off (Tap to toggle)',
         subjectsLabel: 'Subjects & Required Lecture Counts',
         colSubject: 'Subject Name',
-        colNew: 'New Lectures',
-        colRev: 'Revision',
+        colNew: '📘 New Lectures',
+        colRev: '🔄 Revision',
         addSubjectBtn: 'Add Subject',
         cancel: 'Cancel',
         generateSave: 'Generate & Save Plan',
@@ -1807,8 +1838,8 @@
         daysOffLabel: 'Jours de repos exclus (Appuyez pour choisir)',
         subjectsLabel: 'Matières et nombre de cours',
         colSubject: 'Matière',
-        colNew: 'Nouveaux cours',
-        colRev: 'Révisions',
+        colNew: '📘 Nouveaux cours',
+        colRev: '🔄 Révisions',
         addSubjectBtn: 'Ajouter une matière',
         cancel: 'Annuler',
         generateSave: 'Générer et enregistrer',
@@ -2407,10 +2438,19 @@
       const row = document.createElement('div');
       row.className = 'subject-builder-row';
       row.innerHTML = `
-        <input type="text" class="sub-name-input" placeholder="${t('colSubject')}" value="${name}" />
-        <input type="number" class="sub-new-input" min="0" max="100" value="${newCount}" title="${t('colNew')}" />
-        <input type="number" class="sub-rev-input" min="0" max="100" value="${revCount}" title="${t('colRev')}" />
-        <button type="button" class="remove-sub-btn" onclick="this.parentElement.remove()">×</button>
+        <div class="sub-field-box name-box">
+          <span class="sub-field-label name-lbl">${t('colSubject')}</span>
+          <input type="text" class="sub-name-input" placeholder="${t('colSubject')}" value="${name}" />
+        </div>
+        <div class="sub-field-box new-box">
+          <span class="sub-field-label new-lbl">${t('colNew')}</span>
+          <input type="number" class="sub-new-input" min="0" max="100" value="${newCount}" title="${t('colNew')}" />
+        </div>
+        <div class="sub-field-box rev-box">
+          <span class="sub-field-label rev-lbl">${t('colRev')}</span>
+          <input type="number" class="sub-rev-input" min="0" max="100" value="${revCount}" title="${t('colRev')}" />
+        </div>
+        <button type="button" class="remove-sub-btn" onclick="this.parentElement.remove()" title="حذف المادة">×</button>
       `;
       list.appendChild(row);
     }
