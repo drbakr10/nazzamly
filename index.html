@@ -1471,6 +1471,48 @@
         text-align: center;
       }
     }
+
+    /* ================= SMOOTH UNIFIED THEME TRANSITION ================= */
+    #themeTransitionOverlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9997;
+      opacity: 0;
+      background: var(--bg);
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #themeTransitionOverlay.active {
+      opacity: 0.72;
+    }
+
+    .header,
+    .widget-card,
+    .progress-card,
+    .subject-chip,
+    .day-card,
+    .task-item,
+    .filter-btn,
+    .util-btn,
+    .modal {
+      transition: background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #themeTransitionOverlay,
+      .header,
+      .widget-card,
+      .progress-card,
+      .subject-chip,
+      .day-card,
+      .task-item,
+      .filter-btn,
+      .util-btn,
+      .modal {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1484,6 +1526,7 @@
   </div>
 
   <canvas id="celebrationCanvas"></canvas>
+  <div id="themeTransitionOverlay" aria-hidden="true"></div>
   <div id="celebrationToast" class="celebration-toast">🎉 <span id="celebrationToastText"></span></div>
 
   <div id="mainAppWrapper" class="app-reveal">
@@ -2248,10 +2291,26 @@
       updatePomoUI();
     }
 
+    let themeFadeTimer = null;
+
     function toggleDarkMode() {
+      const overlay = document.getElementById('themeTransitionOverlay');
+      if (overlay) {
+        overlay.classList.add('active');
+        clearTimeout(themeFadeTimer);
+      }
+
       prefs.dark = !prefs.dark;
       savePrefs();
       applyPreferences();
+
+      if (overlay) {
+        requestAnimationFrame(() => {
+          themeFadeTimer = setTimeout(() => {
+            overlay.classList.remove('active');
+          }, 190);
+        });
+      }
     }
 
     function changeLanguage(langKey) {
