@@ -1425,6 +1425,52 @@
         grid-column: 1 / -1;
       }
     }
+
+    /* ================= MOBILE OVERFLOW & RESPONSIVE FIXES ================= */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    #mainAppWrapper,
+    .header,
+    .header-toolbar,
+    .toolbar-group,
+    .header-main,
+    .container,
+    .widgets-grid,
+    .widget-card,
+    .pomo-box,
+    .pomo-left,
+    .day-card,
+    .day-header,
+    .task-item,
+    .task-left,
+    .task-info {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .header-main {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .header-actions {
+        flex-wrap: wrap;
+      }
+
+      .pomo-box {
+        flex-wrap: wrap;
+      }
+
+      .celebration-toast {
+        white-space: normal;
+        max-width: calc(100vw - 24px);
+        text-align: center;
+      }
+    }
   </style>
 </head>
 <body>

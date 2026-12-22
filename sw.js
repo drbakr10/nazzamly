@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nazzamly-offline-v6';
+const CACHE_NAME = 'nazzamly-offline-v7';
 const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
