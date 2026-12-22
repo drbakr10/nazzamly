@@ -2,12 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#5b21b6" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="نظملي" id="appleTitleMeta" />
   <title>نظملي</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1555,7 +1558,7 @@
 
       <div class="footer-note">
         <div data-i18n="footerNote">نظملي — يعمل بدون إنترنت ويحفظ جميع تعديلاتك وتقدمك تلقائياً على جهازك</div>
-        <div style="margin-top: 6px; font-weight: 700; color: var(--primary-light); letter-spacing: 0.4px;" dir="ltr">Created by Abu Bakr ElShaar</div>
+        <div style="margin-top: 6px; font-weight: 700; color: var(--purple-main); letter-spacing: 0.4px;" dir="ltr">Created by Abu Bakr ElShaar</div>
       </div>
     </div>
   </div>
@@ -1645,64 +1648,9 @@
     });
 
     // ================= 2. PWA MANIFEST & OFFLINE SERVICE WORKER =================
-    (function setupOfflinePWA() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#5b21b6"/><rect x="18" y="18" width="476" height="476" rx="96" fill="none" stroke="#facc15" stroke-width="18"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#fef08a" font-family="serif" font-weight="bold" font-size="140">نظملي</text></svg>`;
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-
-      const manifest = {
-        name: 'نظملي — Nazzamly',
-        short_name: 'نظملي',
-        description: 'مُخطط المذاكرة الذكي — يعمل بدون إنترنت',
-        start_url: location.href,
-        display: 'standalone',
-        background_color: '#130c1f',
-        theme_color: '#5b21b6',
-        icons: [
-          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = URL.createObjectURL(manifestBlob);
-      document.head.appendChild(manifestLink);
-
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        const swCode = `
-          const CACHE_NAME = 'nazzamly-offline-v4';
-          self.addEventListener('install', (e) => {
-            self.skipWaiting();
-            e.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.origin + self.location.pathname]).catch(() => {}))
-            );
-          });
-          self.addEventListener('activate', (e) => {
-            e.waitUntil(
-              caches.keys().then((keys) => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())
-            );
-          });
-          self.addEventListener('fetch', (e) => {
-            if (e.request.method !== 'GET') return;
-            e.respondWith(
-              fetch(e.request).then((networkRes) => {
-                if (networkRes && networkRes.status === 200) {
-                  const copy = networkRes.clone();
-                  caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-                }
-                return networkRes;
-              }).catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (e) {}
-      }
-    })();
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW', err)));
+    }
 
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -2166,12 +2114,35 @@
     let tempDaysOff = [];
     let activeQuickDayIdx = null;
 
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function localDate(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // Cleans saved / imported data: ids are used inside onclick attributes
+    function sanitizeState(st) {
+      const id = v => String(v == null ? '' : v).replace(/[^A-Za-z0-9_-]/g, '');
+      const num = v => Math.max(0, parseInt(v, 10) || 0);
+      const completed = {};
+      Object.keys(st.completed || {}).forEach(k => { if (st.completed[k]) completed[id(k)] = true; });
+      return {
+        ...st,
+        completed,
+        daysOff: Array.isArray(st.daysOff) ? st.daysOff : [],
+        subjects: (st.subjects || []).map(x => ({ ...x, id: id(x.id), newCount: num(x.newCount), revCount: num(x.revCount), paletteIdx: num(x.paletteIdx) })),
+        schedule: (st.schedule || []).map(d => ({ ...d, tasks: (d.tasks || []).map(k => ({ ...k, id: id(k.id), subject: id(k.subject) })) }))
+      };
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY)
           || localStorage.getItem('nazzamly_planner_v2')
           || localStorage.getItem('smart_study_planner_blank_v1');
-        if (saved) return JSON.parse(saved);
+        if (saved) return sanitizeState(JSON.parse(saved));
       } catch (e) {}
       return JSON.parse(JSON.stringify(EMPTY_STATE));
     }
@@ -2323,18 +2294,19 @@
         updatePomoUI();
         return;
       }
+      const endAt = Date.now() + pomoSeconds * 1000;
       pomoInterval = setInterval(() => {
-        if (pomoSeconds > 0) {
-          pomoSeconds--;
-          updatePomoUI();
-        } else {
+        pomoSeconds = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+        if (pomoSeconds === 0) {
           clearInterval(pomoInterval);
           pomoInterval = null;
-          playChime();
           updatePomoUI();
+          playChime();
           alert(t('pomoDoneMsg'));
+          return;
         }
-      }, 1000);
+        updatePomoUI();
+      }, 500);
       updatePomoUI();
     }
 
@@ -2349,7 +2321,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `nazzamly-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `nazzamly-backup-${localDate()}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2362,7 +2334,7 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed && Array.isArray(parsed.schedule)) {
-            appState = parsed;
+            appState = sanitizeState(parsed);
             saveState();
             render();
             alert(t('alertImportSuccess'));
@@ -2463,7 +2435,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `nazzamly-schedule-${new Date().toISOString().split('T')[0]}.png`;
+        a.download = `nazzamly-schedule-${localDate()}.png`;
         a.click();
         URL.revokeObjectURL(url);
       });
@@ -2652,8 +2624,8 @@
     }
 
     function openBuilderModal() {
-      const today = new Date().toISOString().split('T')[0];
-      const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+      const today = localDate();
+      const nextWeek = localDate(new Date(Date.now() + 7 * 86400000));
 
       document.getElementById('planTitleInput').value = appState.schedule.length ? (appState.title || '') : '';
       document.getElementById('startDateInput').value = appState.startDate || today;
@@ -2664,7 +2636,7 @@
       const list = document.getElementById('subjectsBuilderList');
       list.innerHTML = '';
       if (appState.subjects.length > 0) {
-        appState.subjects.forEach(sub => addSubjectRow(sub.name, sub.newCount, sub.revCount));
+        appState.subjects.forEach(sub => addSubjectRow(sub.name, sub.newCount, sub.revCount, sub.id));
       } else {
         addSubjectRow('', 4, 2);
         addSubjectRow('', 4, 2);
@@ -2695,26 +2667,36 @@
       renderDaysOffPills();
     }
 
-    function addSubjectRow(name = '', newCount = 4, revCount = 0) {
+    function addSubjectRow(name = '', newCount = 4, revCount = 0, subId = '') {
       const list = document.getElementById('subjectsBuilderList');
       const row = document.createElement('div');
       row.className = 'subject-builder-row';
+      row.dataset.subId = subId;
       row.innerHTML = `
         <div class="sub-field-box name-box">
           <span class="sub-field-label name-lbl">${t('colSubject')}</span>
-          <input type="text" class="sub-name-input" placeholder="${t('colSubject')}" value="${name}" />
+          <input type="text" class="sub-name-input" placeholder="${t('colSubject')}" value="${esc(name)}" />
         </div>
         <div class="sub-field-box new-box">
           <span class="sub-field-label new-lbl">${t('colNew')}</span>
-          <input type="number" class="sub-new-input" min="0" max="100" value="${newCount}" title="${t('colNew')}" />
+          <input type="number" class="sub-new-input" min="0" max="100" value="${Number(newCount) || 0}" title="${t('colNew')}" />
         </div>
         <div class="sub-field-box rev-box">
           <span class="sub-field-label rev-lbl">${t('colRev')}</span>
-          <input type="number" class="sub-rev-input" min="0" max="100" value="${revCount}" title="${t('colRev')}" />
+          <input type="number" class="sub-rev-input" min="0" max="100" value="${Number(revCount) || 0}" title="${t('colRev')}" />
         </div>
         <button type="button" class="remove-sub-btn" onclick="this.parentElement.remove()" title="حذف المادة">×</button>
       `;
       list.appendChild(row);
+    }
+
+    function planMsg(key) {
+      const msgs = {
+        ar: { nameless: 'فيه مادة من غير اسم ولن تُضاف للجدول. تكمل؟', lost: 'التعديل هيمسح بعض المهام المكتملة أو المضافة يدوياً. تكمل؟' },
+        en: { nameless: 'A subject with no name will be left out. Continue?', lost: 'This change removes some completed or manually added tasks. Continue?' },
+        fr: { nameless: 'Une matière sans nom sera ignorée. Continuer ?', lost: 'Ce changement supprime des tâches terminées ou ajoutées. Continuer ?' }
+      };
+      return (msgs[prefs.lang] || msgs.ar)[key];
     }
 
     function generateAndSavePlan() {
@@ -2760,7 +2742,7 @@
         const revCount = parseInt(row.querySelector('.sub-rev-input').value) || 0;
         if (name && (newCount > 0 || revCount > 0)) {
           subjects.push({
-            id: 'sub_' + idx + '_' + Date.now(),
+            id: row.dataset.subId || 'sub_' + idx + '_' + Date.now(),
             name,
             newCount,
             revCount,
@@ -2773,6 +2755,10 @@
         alert(t('alertNoSubject'));
         return;
       }
+
+      const nameless = Array.from(rows).some(row => !row.querySelector('.sub-name-input').value.trim() &&
+        ((parseInt(row.querySelector('.sub-new-input').value) || 0) > 0 || (parseInt(row.querySelector('.sub-rev-input').value) || 0) > 0));
+      if (nameless && !confirm(planMsg('nameless'))) return;
 
       const newTasksPool = [];
       const maxNew = Math.max(...subjects.map(s => s.newCount));
@@ -2824,6 +2810,24 @@
         schedule[dayIndex].tasks.push(task);
       });
 
+      // Carry over manually added tasks and completed marks
+      let lost = 0;
+      const kept = new Set();
+      const subjectIds = new Set(subjects.map(x => x.id));
+      (appState.schedule || []).forEach(oldDay => {
+        oldDay.tasks.filter(tk => tk.id.startsWith('custom_')).forEach(tk => {
+          if (!subjectIds.has(tk.subject)) { lost++; return; }
+          const i = availableDays.findIndex(d => d.dateText === oldDay.dateText);
+          schedule[i >= 0 ? i : schedule.length - 1].tasks.push(tk);
+        });
+      });
+      schedule.forEach(d => d.tasks.forEach(tk => kept.add(tk.id)));
+      const completed = {};
+      Object.keys(appState.completed || {}).forEach(k => {
+        if (kept.has(k)) completed[k] = true; else lost++;
+      });
+      if (lost && !confirm(planMsg('lost'))) return;
+
       appState = {
         title,
         startDate: startStr,
@@ -2831,7 +2835,7 @@
         daysOff: tempDaysOff,
         subjects,
         schedule,
-        completed: {}
+        completed
       };
 
       selectedSubject = null;
@@ -2847,7 +2851,7 @@
       document.getElementById('quickTaskModalTitle').textContent = t('quickModalTitle', dayLabel);
       document.getElementById('quickTaskName').value = '';
       const select = document.getElementById('quickTaskSubject');
-      select.innerHTML = appState.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      select.innerHTML = appState.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
       document.getElementById('quickTaskModal').classList.add('open');
     }
 
@@ -2940,7 +2944,7 @@
         return `
           <div class="subject-chip ${isActive}" onclick="toggleSubjectFilter('${sub.id}')">
             <div class="subject-top">
-              <span class="subject-name" style="color:${pal.color}">${sub.name}</span>
+              <span class="subject-name" style="color:${pal.color}">${esc(sub.name)}</span>
               <span class="subject-count">${subDone}/${subTasks.length}</span>
             </div>
             <div class="mini-bar">
@@ -2979,12 +2983,12 @@
                   <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </div>
                 <div class="task-info">
-                  <span class="task-title">${tk.title}</span>
-                  <span class="task-sub">${tk.sub}</span>
+                  <span class="task-title">${esc(tk.title)}</span>
+                  <span class="task-sub">${esc(tk.sub)}</span>
                 </div>
               </div>
               <div class="task-right">
-                <span class="tag" style="background:${pal.bg}; color:${pal.text}">${subObj ? subObj.name : ''}</span>
+                <span class="tag" style="background:${pal.bg}; color:${pal.text}">${subObj ? esc(subObj.name) : ''}</span>
                 <button class="del-task-btn" onclick="deleteTask(event, ${dayIdx}, '${tk.id}')">×</button>
               </div>
             </div>
@@ -2994,7 +2998,7 @@
         return `
           <div class="day-card ${isAllDone ? 'all-done' : ''} ${celebratedDayIndex === dayIdx ? 'celebrate-pulse' : ''}">
             <div class="day-header">
-              <span class="day-title">${getLocalizedDayLabel(dayObj)}</span>
+              <span class="day-title">${esc(getLocalizedDayLabel(dayObj))}</span>
               <div class="day-actions">
                 <button class="add-task-mini" onclick="openQuickTaskModal(${dayIdx})">${t('addTaskMini')}</button>
                 <span class="day-badge ${isAllDone ? 'done' : ''}">
@@ -3052,6 +3056,7 @@
     }
 
     function renderTourStep() {
+      if (!document.getElementById('tourOverlay').classList.contains('active')) return;
       const step = currentTourSteps[currentTourIdx];
       if (!step) return endOnboardingTour();
       const targetEl = document.querySelector(step.target);
