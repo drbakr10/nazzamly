@@ -1,26 +1,10 @@
-const CACHE_NAME = 'nazzamly-offline-v20';
-const ASSETS = [
-  './',
-  './index.html',
-  './style.css',
-  './app.js',
-  './themes/seasonal.css',
-  './manifest.json',
-  './assets/icons/icon-default.png',
-  './assets/icons/icon-ramadan.png',
-  './assets/icons/icon-christmas.png',
-  './assets/icons/icon-eid-fitr.png',
-  './assets/icons/icon-eid-adha.png',
-  './icon-192.png',
-  './icon-512.png',
-  './nazzamly-icon.png',
-  './quizme-icon.png'
-];
+const CACHE_NAME = 'nazzamly-offline-v9';
+const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
 });
 
 self.addEventListener('activate', (e) => {
@@ -34,31 +18,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-
-  if (
-    url.pathname.includes('themes.json') ||
-    url.pathname.endsWith('/theme-config') ||
-    url.pathname.startsWith('/admin/')
-  ) {
-    e.respondWith(fetch(e.request, { cache: 'no-store' }).catch(() => caches.match(e.request)));
-    return;
-  }
-
-  if (url.pathname.includes('/assets/icons/')) {
-    e.respondWith(
-      fetch(e.request, { cache: 'no-store' })
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(e.request, { ignoreSearch: true }))
-    );
-    return;
-  }
-
+  if (url.hostname.endsWith('.workers.dev')) return;
   if (url.origin !== self.location.origin && !FONT_HOSTS.includes(url.hostname)) return;
   e.respondWith(
     fetch(e.request)
