@@ -1513,6 +1513,225 @@
         transition: none;
       }
     }
+  
+    /* ================= SMART AUTO-HIDE HEADER & SLIDE DRAWER ================= */
+    .header.sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      transform: translateY(0);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .header.sticky-header.header-hidden {
+      transform: translateY(-104%);
+      box-shadow: none;
+    }
+
+    .drawer-toggle-btn {
+      background: rgba(255, 253, 249, 0.18);
+      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      color: #fef08a;
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      transition: transform 0.2s ease, background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .drawer-toggle-btn:hover {
+      background: rgba(255, 253, 249, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 9, 26, 0.62);
+      backdrop-filter: blur(3px);
+      z-index: 9940;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .nz-drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: min(330px, 86vw);
+      background: var(--card);
+      color: var(--text);
+      border-inline-end: 2px solid var(--accent-yellow);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      z-index: 9950;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-104%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    html[dir="rtl"] .nz-drawer {
+      transform: translateX(104%);
+    }
+
+    .nz-drawer.open {
+      transform: translateX(0) !important;
+    }
+
+    .nz-drawer-header {
+      padding: 18px 18px 14px;
+      background: var(--header-grad);
+      color: #fffdf9;
+      border-bottom: 2px solid var(--accent-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nz-drawer-brand {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fef08a;
+    }
+
+    .nz-drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fffdf9;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nz-drawer-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .nz-drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nz-drawer-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .nz-drawer-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-light);
+      letter-spacing: 0.02em;
+    }
+
+    .nz-drawer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nz-drawer-btn {
+      width: 100%;
+      background: var(--card-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nz-drawer-btn:hover {
+      border-color: var(--primary-light);
+      background: var(--chip-active-bg);
+    }
+
+    .nz-drawer-btn.primary {
+      background: #facc15;
+      color: #2e1065;
+      border-color: var(--accent-yellow);
+    }
+
+    .nz-drawer-btn.danger {
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: var(--danger);
+    }
+
+    .nz-sites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 10px;
+    }
+
+    .nz-site-card {
+      background: var(--card-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nz-site-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-yellow);
+      box-shadow: 0 8px 18px rgba(91, 33, 182, 0.18);
+    }
+
+    .nz-site-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid var(--accent-yellow);
+      background: #3b1d12;
+    }
+
+    .nz-site-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
   </style>
 </head>
 <body>
@@ -1546,38 +1765,65 @@
   </div>
   <div id="celebrationToast" class="celebration-toast">🎉 <span id="celebrationToastText"></span></div>
 
-  <div id="mainAppWrapper" class="app-reveal">
-    <div class="header">
-      <div class="header-toolbar">
-        <div class="toolbar-group">
-          <select class="tool-select" id="langSelect" onchange="changeLanguage(this.value)" title="Language / اللغة">
+    <div class="drawer-backdrop" id="nzDrawerBackdrop" onclick="closeNzDrawer()"></div>
+  <aside class="nz-drawer" id="nzDrawer" aria-hidden="true">
+    <div class="nz-drawer-header">
+      <span class="nz-drawer-brand" data-i18n="appName">نظملي</span>
+      <button type="button" class="nz-drawer-close" onclick="closeNzDrawer()" aria-label="إغلاق القائمة">×</button>
+    </div>
+    <div class="nz-drawer-body">
+      <div class="nz-drawer-section">
+        <div class="nz-drawer-title" data-i18n="secDisplay">العرض واللغة</div>
+        <div class="nz-drawer-row">
+          <select class="tool-select" id="langSelect" style="background:var(--card-alt);color:var(--text);border-color:var(--border);flex:1;" onchange="changeLanguage(this.value)" title="Language / اللغة">
             <option value="ar">🌐 العربية</option>
             <option value="en">🌐 English</option>
             <option value="fr">🌐 Français</option>
           </select>
-          <button class="tool-btn" id="installPwaBtn" onclick="triggerInstallPWA()" style="display:none;">📲 <span data-i18n="installApp">تثبيت التطبيق</span></button>
-        </div>
-
-        <div class="toolbar-group">
-          <button class="tool-btn" id="replayTourBtn" onclick="startOnboardingTour(true)" title="شرح الموقع / Tutorial">❓ <span data-i18n="tourBtn">شرح الأزرار</span></button>
           <button class="theme-switch" id="darkModeSwitch" onclick="toggleDarkMode()" aria-label="Toggle Dark Mode" title="تبديل الوضع الليلي / النهاري">
             <span class="switch-stars">✦ ✧</span>
             <span class="switch-clouds">☁</span>
             <span class="switch-knob"></span>
           </button>
         </div>
+        <button type="button" class="nz-drawer-btn" id="replayTourBtn" onclick="closeNzDrawer(); startOnboardingTour(true);">❓ <span data-i18n="tourBtn">شرح الأزرار</span></button>
+        <button type="button" class="nz-drawer-btn" id="installPwaBtn" onclick="triggerInstallPWA()" style="display:none;">📲 <span data-i18n="installApp">تثبيت التطبيق</span></button>
       </div>
 
+      <div class="nz-drawer-section">
+        <div class="nz-drawer-title" data-i18n="secPlanActions">إدارة الجدول</div>
+        <button type="button" class="nz-drawer-btn primary" onclick="closeNzDrawer(); openBuilderModal();">⚙️ <span data-i18n="setupPlan">إعداد / خطة جديدة</span></button>
+        <button type="button" class="nz-drawer-btn" id="resetBtn" onclick="closeNzDrawer(); resetProgress();" style="display:none;">🔄 <span data-i18n="reset">تصفير</span></button>
+        <button type="button" class="nz-drawer-btn danger" id="deletePlanBtn" onclick="closeNzDrawer(); deleteCurrentSchedule();" style="display:none;">🗑️ <span data-i18n="deletePlan">حذف الجدول</span></button>
+      </div>
+
+      <div class="nz-drawer-section">
+        <div class="nz-drawer-title" data-i18n="secOurSites">مواقعنا</div>
+        <div class="nz-sites-grid">
+          <a class="nz-site-card" href="https://drbakr10.github.io/QuizMee/" target="_blank" rel="noopener noreferrer" title="QuizMee">
+            <img class="nz-site-icon" src="./assets/icons/icon-quizmee.png" alt="QuizMee" />
+            <span class="nz-site-name">QuizMee</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="mainAppWrapper" class="app-reveal">
+    <div class="header sticky-header" id="mainHeader">
       <div class="header-main">
-        <div>
-          <h1 class="brand-title" id="brandTitleDisplay" data-i18n="appName">نظملي</h1>
-          <div id="planNameBadge" class="plan-name-badge" style="display:none;"></div>
-          <p class="header-sub" id="planSubtitleDisplay" data-i18n="defaultSubtitle">أنشئ جدولك الخاص ووزّع محاضراتك ومراجعتك تلقائياً</p>
+        <div style="display:flex; align-items:flex-start; gap:10px; min-width:0;">
+          <button type="button" class="drawer-toggle-btn" id="drawerToggleBtn" onclick="openNzDrawer()" aria-label="فتح القائمة الجانبية">
+            ☰ <span data-i18n="menuBtn">القائمة</span>
+          </button>
+          <div style="min-width:0;">
+            <h1 class="brand-title" id="brandTitleDisplay" data-i18n="appName">نظملي</h1>
+            <div id="planNameBadge" class="plan-name-badge" style="display:none;"></div>
+            <p class="header-sub" id="planSubtitleDisplay" data-i18n="defaultSubtitle">أنشئ جدولك الخاص ووزّع محاضراتك ومراجعتك تلقائياً</p>
+          </div>
         </div>
         <div class="header-actions">
           <button class="btn-header primary-action" id="setupPlanBtn" onclick="openBuilderModal()">⚙️ <span data-i18n="setupPlan">إعداد / خطة جديدة</span></button>
-          <button class="btn-header" id="resetBtn" onclick="resetProgress()" style="display:none;" data-i18n="reset">تصفير</button>
-          <button class="btn-header danger-action" id="deletePlanBtn" onclick="deleteCurrentSchedule()" style="display:none;">🗑️ <span data-i18n="deletePlan">حذف الجدول</span></button>
         </div>
       </div>
     </div>
@@ -1784,7 +2030,7 @@
         splashSub: 'مُخطط المذاكرة الذكي',
         days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
         defaultSubtitle: 'أنشئ جدولك الخاص ووزّع محاضراتك ومراجعتك تلقائياً',
-        tourBtn: 'شرح الأزرار',
+        menuBtn: 'القائمة', secDisplay: 'العرض واللغة', secPlanActions: 'إدارة الجدول', secOurSites: 'مواقعنا', tourBtn: 'شرح الأزرار',
         tourSkip: 'تخطي',
         tourPrev: 'السابق',
         tourNext: 'التالي',
@@ -1920,7 +2166,7 @@
         splashSub: 'Smart Study Planner',
         days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
         defaultSubtitle: 'Build your custom study schedule & auto-distribute lectures & revision',
-        tourBtn: 'Guide',
+        menuBtn: 'Menu', secDisplay: 'Display & Language', secPlanActions: 'Schedule Actions', secOurSites: 'Our Sites', menuBtn: 'Menu', secDisplay: 'Affichage & Langue', secPlanActions: 'Gestion du Planning', secOurSites: 'Nos Sites', tourBtn: 'Guide',
         tourSkip: 'Skip',
         tourPrev: 'Back',
         tourNext: 'Next',
@@ -3266,6 +3512,56 @@
       }, 1450);
     });
 
+
+    // ================= 9. DRAWER & SMART AUTO-HIDE HEADER =================
+    function openNzDrawer() {
+      const drawer = document.getElementById('nzDrawer');
+      const backdrop = document.getElementById('nzDrawerBackdrop');
+      if (!drawer || !backdrop) return;
+      drawer.classList.add('open');
+      backdrop.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeNzDrawer() {
+      const drawer = document.getElementById('nzDrawer');
+      const backdrop = document.getElementById('nzDrawerBackdrop');
+      if (!drawer || !backdrop) return;
+      drawer.classList.remove('open');
+      backdrop.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+
+    (function initSmartHeaderScroll() {
+      let lastScrollY = window.scrollY || 0;
+      let ticking = false;
+      const threshold = 10;
+
+      function onScroll() {
+        const currentY = window.scrollY || 0;
+        const header = document.getElementById('mainHeader');
+        const drawerOpen = document.getElementById('nzDrawer')?.classList.contains('open');
+        if (header) {
+          if (drawerOpen || currentY <= 40) {
+            header.classList.remove('header-hidden');
+          } else if (currentY - lastScrollY > threshold) {
+            header.classList.add('header-hidden');
+          } else if (lastScrollY - currentY > threshold) {
+            header.classList.remove('header-hidden');
+          }
+        }
+        lastScrollY = Math.max(0, currentY);
+        ticking = false;
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(onScroll);
+          ticking = true;
+        }
+      }, { passive: true });
+    })();
+
     applyPreferences();
     render();
   </script>
@@ -3567,7 +3863,7 @@
         return (localStorage.getItem(WORKER_KEY) || 'https://nazamly-theme-worker.bakrelshaar.workers.dev').replace(/\/+$/, '');
       }
 
-  const ICON_MAP = {
+   const ICON_MAP = {
   default: './assets/icons/icon-default.png',
   ram: './assets/icons/icon-ramadan.png',
   ramadan: './assets/icons/icon-ramadan.png',

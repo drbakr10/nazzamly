@@ -7,13 +7,13 @@
   "theme_color": "#5b21b6",
   "icons": [
     {
-      "src": "./assets/icons/icon-default.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/icons/icon-default.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
