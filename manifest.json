@@ -1,7 +1,9 @@
 {
+  "id": "./",
   "name": "نظملي — Nazzamly",
   "short_name": "نظملي",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#130c1f",
   "theme_color": "#5b21b6",

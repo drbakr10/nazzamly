@@ -1,10 +1,10 @@
-const CACHE_NAME = 'nazzamly-offline-v8';
-const ASSETS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'nazzamly-offline-v15';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './nazzamly-icon.png', './quizme-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {
