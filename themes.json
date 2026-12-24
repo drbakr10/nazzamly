@@ -1,7 +1,7 @@
 {
   "version": 2,
   "updatedAt": "2026-12-24",
-  "activeTheme": "christmas",
+  "activeTheme": "non",
   "themes": {
     "none": {
       "enabled": true,
