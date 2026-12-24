@@ -1527,6 +1527,23 @@
 
   <canvas id="celebrationCanvas"></canvas>
   <div id="themeTransitionOverlay" aria-hidden="true"></div>
+  <div id="nzSeasonalDecor" aria-hidden="true">
+    <!-- Ramadan -->
+    <div class="nz-decor-item nz-ram-crescent">🌙</div>
+    <div class="nz-decor-item nz-ram-lantern-left">🏮</div>
+    <div class="nz-decor-item nz-ram-lantern-right">🏮</div>
+
+    <!-- Christmas -->
+    <div class="nz-decor-item nz-xmas-sleigh">🦌🛷🎅</div>
+
+    <!-- Eid Al-Fitr -->
+    <div class="nz-decor-item nz-fitr-bunting">🎊 ✨ 🎈 ✨ 🎊</div>
+    <div class="nz-decor-item nz-fitr-balloon-left">🎈</div>
+    <div class="nz-decor-item nz-fitr-balloon-right">🪩</div>
+
+    <!-- Eid Al-Adha -->
+    <div class="nz-decor-item nz-adha-sheep">🐑</div>
+  </div>
   <div id="celebrationToast" class="celebration-toast">🎉 <span id="celebrationToastText"></span></div>
 
   <div id="mainAppWrapper" class="app-reveal">
@@ -3300,6 +3317,217 @@
       width: 100%; padding: 9px; border-radius: 12px; border: 1px solid var(--border);
       background: transparent; color: var(--text-muted); font-weight: 700; cursor: pointer;
     }
+
+    /* ================= SEASONAL DECORATIONS (ADDITIVE) ================= */
+    #nzSeasonalDecor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9990;
+      overflow: hidden;
+      display: none;
+    }
+
+    body.seasonal-ram #nzSeasonalDecor,
+    body[data-nazamly-theme="ramadan"] #nzSeasonalDecor,
+    body.seasonal-xmas #nzSeasonalDecor,
+    body[data-nazamly-theme="christmas"] #nzSeasonalDecor,
+    body.seasonal-eid_fitr #nzSeasonalDecor,
+    body[data-nazamly-theme="eid-fitr"] #nzSeasonalDecor,
+    body.seasonal-eid_adha #nzSeasonalDecor,
+    body[data-nazamly-theme="eid-adha"] #nzSeasonalDecor {
+      display: block;
+    }
+
+    .nz-decor-item {
+      position: absolute;
+      user-select: none;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.25));
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Ramadan: crescent + lanterns */
+    .nz-ram-crescent,
+    .nz-ram-lantern-left,
+    .nz-ram-lantern-right {
+      display: none;
+    }
+
+    body.seasonal-ram .nz-ram-crescent,
+    body[data-nazamly-theme="ramadan"] .nz-ram-crescent,
+    body.seasonal-ram .nz-ram-lantern-left,
+    body[data-nazamly-theme="ramadan"] .nz-ram-lantern-left,
+    body.seasonal-ram .nz-ram-lantern-right,
+    body[data-nazamly-theme="ramadan"] .nz-ram-lantern-right {
+      display: block;
+      opacity: 0.95;
+    }
+
+    .nz-ram-crescent {
+      top: 14px;
+      inset-inline-start: 18px;
+      font-size: 2.3rem;
+      animation: nzCrescentFloat 4.5s ease-in-out infinite;
+    }
+
+    .nz-ram-lantern-left {
+      top: -6px;
+      inset-inline-start: 74px;
+      font-size: 1.9rem;
+      transform-origin: top center;
+      animation: nzLanternSwing 3.4s ease-in-out infinite;
+    }
+
+    .nz-ram-lantern-right {
+      top: -6px;
+      inset-inline-end: 22px;
+      font-size: 2.05rem;
+      transform-origin: top center;
+      animation: nzLanternSwing 3.9s ease-in-out infinite reverse;
+    }
+
+    /* Christmas: falling snow + Santa sleigh */
+    .nz-xmas-sleigh,
+    .nz-snow-flake {
+      display: none;
+    }
+
+    body.seasonal-xmas .nz-xmas-sleigh,
+    body[data-nazamly-theme="christmas"] .nz-xmas-sleigh,
+    body.seasonal-xmas .nz-snow-flake,
+    body[data-nazamly-theme="christmas"] .nz-snow-flake {
+      display: block;
+    }
+
+    .nz-xmas-sleigh {
+      top: 72px;
+      left: -140px;
+      font-size: 2.2rem;
+      opacity: 0.96;
+      white-space: nowrap;
+      animation: nzSleighRide 14s linear infinite;
+    }
+
+    .nz-snow-flake {
+      top: -10vh;
+      color: #ffffff;
+      opacity: 0.85;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+      animation: nzSnowFall linear infinite;
+    }
+
+    /* Eid Al-Fitr: balloons & light bunting */
+    .nz-fitr-balloon-left,
+    .nz-fitr-balloon-right,
+    .nz-fitr-bunting {
+      display: none;
+    }
+
+    body.seasonal-eid_fitr .nz-fitr-balloon-left,
+    body[data-nazamly-theme="eid-fitr"] .nz-fitr-balloon-left,
+    body.seasonal-eid_fitr .nz-fitr-balloon-right,
+    body[data-nazamly-theme="eid-fitr"] .nz-fitr-balloon-right,
+    body.seasonal-eid_fitr .nz-fitr-bunting,
+    body[data-nazamly-theme="eid-fitr"] .nz-fitr-bunting {
+      display: block;
+      opacity: 0.94;
+    }
+
+    .nz-fitr-bunting {
+      top: 6px;
+      inset-inline: 16px;
+      text-align: center;
+      font-size: 1.35rem;
+      letter-spacing: 10px;
+      animation: nzBuntingSway 3.8s ease-in-out infinite;
+    }
+
+    .nz-fitr-balloon-left {
+      bottom: -80px;
+      inset-inline-start: 22px;
+      font-size: 2.2rem;
+      animation: nzBalloonRiseLeft 9.5s linear infinite;
+    }
+
+    .nz-fitr-balloon-right {
+      bottom: -110px;
+      inset-inline-end: 28px;
+      font-size: 2.05rem;
+      animation: nzBalloonRiseRight 11.5s linear infinite;
+      animation-delay: -4s;
+    }
+
+    /* Eid Al-Adha: sheep */
+    .nz-adha-sheep {
+      display: none;
+    }
+
+    body.seasonal-eid_adha .nz-adha-sheep,
+    body[data-nazamly-theme="eid-adha"] .nz-adha-sheep {
+      display: block;
+      opacity: 0.95;
+    }
+
+    .nz-adha-sheep {
+      bottom: 12px;
+      inset-inline-end: 18px;
+      font-size: 2.35rem;
+      animation: nzSheepHop 2.8s ease-in-out infinite;
+    }
+
+    @keyframes nzLanternSwing {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(7deg); }
+    }
+
+    @keyframes nzCrescentFloat {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      50% { transform: translateY(7px) rotate(4deg); }
+    }
+
+    @keyframes nzSleighRide {
+      0% { transform: translateX(-160px) translateY(0px); }
+      50% { transform: translateX(calc(50vw)) translateY(-10px); }
+      100% { transform: translateX(calc(100vw + 180px)) translateY(4px); }
+    }
+
+    @keyframes nzSnowFall {
+      0% { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+      100% { transform: translate3d(36px, 112vh, 0) rotate(360deg); }
+    }
+
+    @keyframes nzBuntingSway {
+      0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+      50% { transform: translateY(4px) rotate(0.8deg); }
+    }
+
+    @keyframes nzBalloonRiseLeft {
+      0% { transform: translate3d(0, 0, 0) rotate(-4deg); opacity: 0; }
+      12% { opacity: 0.95; }
+      50% { transform: translate3d(18px, -52vh, 0) rotate(5deg); }
+      88% { opacity: 0.95; }
+      100% { transform: translate3d(-10px, -112vh, 0) rotate(-3deg); opacity: 0; }
+    }
+
+    @keyframes nzBalloonRiseRight {
+      0% { transform: translate3d(0, 0, 0) rotate(4deg); opacity: 0; }
+      12% { opacity: 0.92; }
+      50% { transform: translate3d(-20px, -55vh, 0) rotate(-5deg); }
+      88% { opacity: 0.92; }
+      100% { transform: translate3d(12px, -114vh, 0) rotate(3deg); opacity: 0; }
+    }
+
+    @keyframes nzSheepHop {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-9px) scale(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nz-decor-item { animation: none !important; opacity: 0.85; }
+    }
+
   </style>
 
   <div id="nzAdminModal" aria-hidden="true">
@@ -3351,33 +3579,51 @@
   'eid-adha': './icon-eid-adha_2.png'
 };
 
+function forceFaviconRefresh(url) {
+  const head = document.head;
+  head.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach(el => el.remove());
+
+  const link = document.createElement('link');
+  link.rel = 'icon';
+  link.type = 'image/png';
+  link.href = url;
+  head.appendChild(link);
+
+  let apple = head.querySelector('link[rel="apple-touch-icon"]');
+  if (!apple) {
+    apple = document.createElement('link');
+    apple.rel = 'apple-touch-icon';
+    head.appendChild(apple);
+  }
+  apple.href = url;
+}
+
+function ensureSnowflakes(count = 24) {
+  const container = document.getElementById('nzSeasonalDecor');
+  if (!container || container.querySelector('.nz-snow-flake')) return;
+  for (let i = 0; i < count; i++) {
+    const flake = document.createElement('span');
+    flake.className = 'nz-decor-item nz-snow-flake';
+    flake.textContent = i % 3 === 0 ? '❄' : '•';
+    flake.style.left = (Math.random() * 100).toFixed(2) + '%';
+    flake.style.fontSize = (0.85 + Math.random() * 1.1).toFixed(2) + 'rem';
+    flake.style.animationDuration = (6 + Math.random() * 7).toFixed(2) + 's';
+    flake.style.animationDelay = (-Math.random() * 10).toFixed(2) + 's';
+    container.appendChild(flake);
+  }
+}
+
+function syncSeasonalDecor(theme) {
+  if (theme === 'xmas' || theme === 'christmas') {
+    ensureSnowflakes(24);
+  }
+}
+
 function applySeasonalIcons(theme) {
   const key = theme || 'default';
   const src = ICON_MAP[key] || ICON_MAP.default;
-  const v = encodeURIComponent(key);
-
-  const fav = document.querySelector('link[rel="icon"]');
-  if (fav) fav.href = `${src}?v=${v}`;
-
-  const apple = document.querySelector('link[rel="apple-touch-icon"]');
-  if (apple) apple.href = `${src}?v=${v}`;
-
-  const manifestLink = document.querySelector('link[rel="manifest"]');
-  if (manifestLink && window.Blob && URL.createObjectURL) {
-    fetch('./manifest.json')
-      .then(r => (r.ok ? r.json() : null))
-      .then(m => {
-        if (!m) return;
-        const abs = new URL(`${src}?v=${v}`, location.href).href;
-        m.icons = [
-          { src: abs, sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: abs, sizes: '512x512', type: 'image/png', purpose: 'any' }
-        ];
-        const blob = new Blob([JSON.stringify(m)], { type: 'application/manifest+json' });
-        manifestLink.href = URL.createObjectURL(blob);
-      })
-      .catch(() => {});
-  }
+  const cacheBust = `${src}?theme=${encodeURIComponent(key)}&t=${Date.now()}`;
+  forceFaviconRefresh(cacheBust);
 }
 
 function applySeasonal(cfg) {
@@ -3388,6 +3634,7 @@ function applySeasonal(cfg) {
   const attrMap = { ram: 'ramadan', xmas: 'christmas', eid_fitr: 'eid-fitr', eid_adha: 'eid-adha' };
   document.body.dataset.nazamlyTheme = attrMap[theme] || theme;
   applySeasonalIcons(theme);
+  syncSeasonalDecor(theme);
 
   document.querySelectorAll('#nzPanelBox .nz-theme-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.theme === theme);
