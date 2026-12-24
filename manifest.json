@@ -5,9 +5,15 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#130c1f",
-  "theme_color": "#5b21b6",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
   "icons": [
+    {
+      "src": "./assets/icons/icon-default.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "./icon-192.png",
       "sizes": "192x192",

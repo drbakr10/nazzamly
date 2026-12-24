@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  background: var(--nz-bg, #0b1120);
+  color: var(--nz-text, #f1f5f9);
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+.nz-shell { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+.nz-header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 16px 20px; border-radius: 18px; background: var(--nz-surface);
+  border: 1px solid var(--nz-border); box-shadow: 0 12px 30px var(--nz-glow);
+}
+.nz-brand { display: flex; align-items: center; gap: 12px; }
+.nz-icon-preview { width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--nz-border); }
+.nz-header h1 { margin: 0; font-size: 1.25rem; }
+.nz-header p { margin: 3px 0 0; font-size: 0.88rem; color: var(--nz-muted); }
+.nz-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+button, select, input {
+  font: inherit; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid var(--nz-border); background: var(--nz-surface); color: var(--nz-text);
+}
+button { cursor: pointer; font-weight: 600; }
+button.active { background: var(--nz-accent); color: var(--nz-accent-text); border-color: transparent; }
+.nz-card {
+  margin-top: 20px; padding: 24px; border-radius: 18px;
+  background: var(--nz-surface); border: 1px solid var(--nz-border); box-shadow: 0 14px 36px var(--nz-glow);
+}
+.nz-admin-grid { display: grid; gap: 12px; margin-top: 12px; }
+.nz-admin-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.nz-hint { margin: 0; font-size: 0.86rem; color: var(--nz-muted); }
