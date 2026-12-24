@@ -1,0 +1,193 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-24",
+  "activeTheme": "none",
+  "themes": {
+    "none": {
+      "enabled": true,
+      "label": {
+        "ar": "الافتراضي (بدون ثيم)",
+        "en": "Default (None)",
+        "fr": "Défaut (Aucun)"
+      },
+      "badge": "",
+      "effect": "none",
+      "iconTint": {
+        "bg": "transparent",
+        "border": "transparent",
+        "glow": "none",
+        "filter": "none"
+      },
+      "light": {},
+      "dark": {}
+    },
+    "christmas": {
+      "enabled": true,
+      "label": {
+        "ar": "الكريسماس",
+        "en": "Christmas",
+        "fr": "Noël"
+      },
+      "badge": {
+        "ar": "🎄 موسم الكريسماس",
+        "en": "🎄 Christmas Season",
+        "fr": "🎄 Saison de Noël"
+      },
+      "effect": "snow",
+      "iconTint": {
+        "bg": "linear-gradient(135deg, rgba(21,128,61,0.22), rgba(220,38,38,0.22))",
+        "border": "#4ade80",
+        "glow": "0 0 14px rgba(74,222,128,0.45)",
+        "filter": "hue-rotate(18deg) saturate(1.18)"
+      },
+      "light": {
+        "--primary": "#15803d",
+        "--primary-light": "#16a34a",
+        "--accent-yellow": "#dc2626",
+        "--accent-yellow-soft": "#fee2e2",
+        "--header-grad": "linear-gradient(135deg, #14532d 0%, #15803d 62%, #991b1b 100%)",
+        "--bg": "#f4f8f5",
+        "--card": "#ffffff",
+        "--card-alt": "#eaf3ec",
+        "--border": "#cce3d3"
+      },
+      "dark": {
+        "--primary": "#4ade80",
+        "--primary-light": "#86efac",
+        "--accent-yellow": "#f87171",
+        "--accent-yellow-soft": "rgba(248, 113, 113, 0.18)",
+        "--header-grad": "linear-gradient(135deg, #052e16 0%, #14532d 60%, #450a0a 100%)",
+        "--bg": "#0b1711",
+        "--card": "#13261d",
+        "--card-alt": "#1a3327",
+        "--border": "#284d3b"
+      }
+    },
+    "ramadan": {
+      "enabled": true,
+      "label": {
+        "ar": "رمضان كريم",
+        "en": "Ramadan",
+        "fr": "Ramadan"
+      },
+      "badge": {
+        "ar": "🌙 رمضان كريم",
+        "en": "🌙 Ramadan Kareem",
+        "fr": "🌙 Ramadan Moubarak"
+      },
+      "effect": "sparkles",
+      "iconTint": {
+        "bg": "linear-gradient(135deg, rgba(15,118,110,0.24), rgba(245,158,11,0.26))",
+        "border": "#fbbf24",
+        "glow": "0 0 14px rgba(251,191,36,0.45)",
+        "filter": "sepia(0.28) saturate(1.22)"
+      },
+      "light": {
+        "--primary": "#0f766e",
+        "--primary-light": "#0d9488",
+        "--accent-yellow": "#d97706",
+        "--accent-yellow-soft": "#fef3c7",
+        "--header-grad": "linear-gradient(135deg, #042f2e 0%, #0f766e 62%, #92400e 100%)",
+        "--bg": "#f5f3ec",
+        "--card": "#fffdf8",
+        "--card-alt": "#eae5d7",
+        "--border": "#d8cfba"
+      },
+      "dark": {
+        "--primary": "#2dd4bf",
+        "--primary-light": "#5eead4",
+        "--accent-yellow": "#fbbf24",
+        "--accent-yellow-soft": "rgba(251, 191, 36, 0.18)",
+        "--header-grad": "linear-gradient(135deg, #042f2e 0%, #115e59 60%, #451a03 100%)",
+        "--bg": "#091516",
+        "--card": "#102324",
+        "--card-alt": "#173132",
+        "--border": "#244b4d"
+      }
+    },
+    "eid_fitr": {
+      "enabled": true,
+      "label": {
+        "ar": "عيد الفطر",
+        "en": "Eid Al-Fitr",
+        "fr": "Aïd el-Fitr"
+      },
+      "badge": {
+        "ar": "🎉 عيد الفطر المبارك",
+        "en": "🎉 Eid Al-Fitr Mubarak",
+        "fr": "🎉 Aïd el-Fitr Moubarak"
+      },
+      "effect": "confetti",
+      "iconTint": {
+        "bg": "linear-gradient(135deg, rgba(3,105,161,0.22), rgba(250,204,21,0.24))",
+        "border": "#38bdf8",
+        "glow": "0 0 14px rgba(56,189,248,0.45)",
+        "filter": "hue-rotate(-25deg) saturate(1.2)"
+      },
+      "light": {
+        "--primary": "#0369a1",
+        "--primary-light": "#0284c7",
+        "--accent-yellow": "#eab308",
+        "--accent-yellow-soft": "#fef9c3",
+        "--header-grad": "linear-gradient(135deg, #0c4a6e 0%, #0369a1 62%, #ca8a04 100%)",
+        "--bg": "#f2f7fb",
+        "--card": "#ffffff",
+        "--card-alt": "#e3eff8",
+        "--border": "#bfd9ed"
+      },
+      "dark": {
+        "--primary": "#38bdf8",
+        "--primary-light": "#7dd3fc",
+        "--accent-yellow": "#facc15",
+        "--accent-yellow-soft": "rgba(250, 204, 21, 0.18)",
+        "--header-grad": "linear-gradient(135deg, #082f49 0%, #0c4a6e 60%, #422006 100%)",
+        "--bg": "#09131d",
+        "--card": "#102030",
+        "--card-alt": "#172d43",
+        "--border": "#244566"
+      }
+    },
+    "eid_adha": {
+      "enabled": true,
+      "label": {
+        "ar": "عيد الأضحى",
+        "en": "Eid Al-Adha",
+        "fr": "Aïd el-Adha"
+      },
+      "badge": {
+        "ar": "🕌 عيد الأضحى المبارك",
+        "en": "🎉 Eid Al-Adha Mubarak",
+        "fr": "🕌 Aïd el-Adha Moubarak"
+      },
+      "effect": "sparkles",
+      "iconTint": {
+        "bg": "linear-gradient(135deg, rgba(154,52,18,0.24), rgba(217,119,6,0.24))",
+        "border": "#fb923c",
+        "glow": "0 0 14px rgba(251,146,60,0.45)",
+        "filter": "hue-rotate(-14deg) saturate(1.22)"
+      },
+      "light": {
+        "--primary": "#9a3412",
+        "--primary-light": "#c2410c",
+        "--accent-yellow": "#d97706",
+        "--accent-yellow-soft": "#fef3c7",
+        "--header-grad": "linear-gradient(135deg, #431407 0%, #9a3412 62%, #b45309 100%)",
+        "--bg": "#faf4ef",
+        "--card": "#fffdfb",
+        "--card-alt": "#f1e5da",
+        "--border": "#dfc9b6"
+      },
+      "dark": {
+        "--primary": "#fb923c",
+        "--primary-light": "#fdba74",
+        "--accent-yellow": "#fbbf24",
+        "--accent-yellow-soft": "rgba(251, 191, 36, 0.18)",
+        "--header-grad": "linear-gradient(135deg, #270c04 0%, #431407 60%, #451a03 100%)",
+        "--bg": "#170d09",
+        "--card": "#251610",
+        "--card-alt": "#331f17",
+        "--border": "#523225"
+      }
+    }
+  }
+}

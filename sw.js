@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nazzamly-offline-v15';
+const CACHE_NAME = 'nazzamly-offline-v17';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './nazzamly-icon.png', './quizme-icon.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -17,6 +17,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.includes('themes.json')) { e.respondWith(fetch(e.request, { cache: 'no-store' }).catch(() => caches.match(e.request))); return; }
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin && !FONT_HOSTS.includes(url.hostname)) return;
   e.respondWith(
