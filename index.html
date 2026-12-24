@@ -3339,15 +3339,61 @@
         return (localStorage.getItem(WORKER_KEY) || 'https://nazamly-theme-worker.bakrelshaar.workers.dev').replace(/\/+$/, '');
       }
 
-      function applySeasonal(cfg) {
-        const theme = (cfg && cfg.enabled && ALLOWED.includes(cfg.activeTheme)) ? cfg.activeTheme : 'default';
-        document.body.classList.remove('seasonal-ram', 'seasonal-xmas', 'seasonal-eid_fitr', 'seasonal-eid_adha');
-        if (theme !== 'default') document.body.classList.add('seasonal-' + theme);
-        document.querySelectorAll('#nzPanelBox .nz-theme-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.theme === theme);
-        });
-        if (theme !== 'default') pickedTheme = theme;
-      }
+   const ICON_MAP = {
+  default: './icon-default_2.png',
+  ram: './icon-ramadan_2.png',
+  ramadan: './icon-ramadan_2.png',
+  xmas: './icon-christmas_2.png',
+  christmas: './icon-christmas_2.png',
+  eid_fitr: './icon-eid-fitr_2.png',
+  'eid-fitr': './icon-eid-fitr_2.png',
+  eid_adha: './icon-eid-adha_2.png',
+  'eid-adha': './icon-eid-adha_2.png'
+};
+
+function applySeasonalIcons(theme) {
+  const key = theme || 'default';
+  const src = ICON_MAP[key] || ICON_MAP.default;
+  const v = encodeURIComponent(key);
+
+  const fav = document.querySelector('link[rel="icon"]');
+  if (fav) fav.href = `${src}?v=${v}`;
+
+  const apple = document.querySelector('link[rel="apple-touch-icon"]');
+  if (apple) apple.href = `${src}?v=${v}`;
+
+  const manifestLink = document.querySelector('link[rel="manifest"]');
+  if (manifestLink && window.Blob && URL.createObjectURL) {
+    fetch('./manifest.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then(m => {
+        if (!m) return;
+        const abs = new URL(`${src}?v=${v}`, location.href).href;
+        m.icons = [
+          { src: abs, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: abs, sizes: '512x512', type: 'image/png', purpose: 'any' }
+        ];
+        const blob = new Blob([JSON.stringify(m)], { type: 'application/manifest+json' });
+        manifestLink.href = URL.createObjectURL(blob);
+      })
+      .catch(() => {});
+  }
+}
+
+function applySeasonal(cfg) {
+  const theme = (cfg && cfg.enabled && ALLOWED.includes(cfg.activeTheme)) ? cfg.activeTheme : 'default';
+  document.body.classList.remove('seasonal-ram', 'seasonal-xmas', 'seasonal-eid_fitr', 'seasonal-eid_adha');
+  if (theme !== 'default') document.body.classList.add('seasonal-' + theme);
+
+  const attrMap = { ram: 'ramadan', xmas: 'christmas', eid_fitr: 'eid-fitr', eid_adha: 'eid-adha' };
+  document.body.dataset.nazamlyTheme = attrMap[theme] || theme;
+  applySeasonalIcons(theme);
+
+  document.querySelectorAll('#nzPanelBox .nz-theme-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === theme);
+  });
+  if (theme !== 'default') pickedTheme = theme;
+}
 
       window.nzPickTheme = function (theme) {
         pickedTheme = theme;
