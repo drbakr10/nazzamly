@@ -1,9 +1,9 @@
 const THEME_META = {
-  ramadan: { label: "رمضان (هلال + فانوس)", cssClass: "theme-ramadan", themeColor: "#051b17", icon: "./assets/icons/icon-ramadan.svg" },
-  christmas: { label: "كريسماس (ثلج + شجرة)", cssClass: "theme-christmas", themeColor: "#091b29", icon: "./assets/icons/icon-christmas.svg" },
-  "eid-fitr": { label: "عيد الفطر (هلال + هدية + زينة)", cssClass: "theme-eid-fitr", themeColor: "#0c2233", icon: "./assets/icons/icon-eid-fitr.svg" },
-  "eid-adha": { label: "عيد الأضحى (خروف + طابع ذهبي)", cssClass: "theme-eid-adha", themeColor: "#24120e", icon: "./assets/icons/icon-eid-adha.svg" },
-  default: { label: "الوضع الافتراضي (ملغى)", cssClass: "theme-default", themeColor: "#0b1120", icon: "./assets/icons/icon-default.svg" }
+  ramadan: { label: "رمضان (هلال + فانوس)", cssClass: "theme-ramadan", themeColor: "#051b17", icon: "./assets/icons/icon-ramadan.png" },
+  christmas: { label: "كريسماس (ثلج + شجرة)", cssClass: "theme-christmas", themeColor: "#091b29", icon: "./assets/icons/icon-christmas.png" },
+  "eid-fitr": { label: "عيد الفطر (هلال + هدية + زينة)", cssClass: "theme-eid-fitr", themeColor: "#0c2233", icon: "./assets/icons/icon-eid-fitr.png" },
+  "eid-adha": { label: "عيد الأضحى (خروف + طابع ذهبي)", cssClass: "theme-eid-adha", themeColor: "#24120e", icon: "./assets/icons/icon-eid-adha.png" },
+  default: { label: "الوضع الافتراضي (ملغى)", cssClass: "theme-default", themeColor: "#0b1120", icon: "./assets/icons/icon-default.png" }
 };
 
 const WORKER_KEY = "nazamly_worker_url";
